@@ -1,42 +1,14 @@
-# [Project Name]-[Year] (repository-name)
+# Marine Nature Mapping (Marint Naturkart): Drone-Based Green LiDAR 
 
-_Please complete this README.md template according to the instructions. Make project-specific adjustments where necessary. Repository names should be short, descriptive, lowercase, and use hyphens (`-`) to separate words. Recommended prefixes (when relevant):_
+_Please complete this README.md template according to the instructions._
 
-- _`em-`: Environmental monitoring_
-- _`ec-`: Ecological condition_
-- _`ml-`: Machine learning_
+This repository contains code for drone-based green LiDAR processing and habitat mapping in the marine nature mapping project "Marint Naturkart" (2025–2027).
 
-_If none of these apply, use a clear descriptive name without a prefix. Remove all instructions and comments when finished._
+The resulting drone-derived habitat maps are used as training data for satellite-based habitat mapping (see [github.com/naturkart-miljodir/nk-fieldgeo](https://github.com/Naturkart-miljodir/nk-fieldgeo)), enabling habitat mapping to be scaled up to the entire Norwegian coast.
 
-- **Norwegian title**: [Project Name]-[Year]
-- **Project owner**: Norwegian Environment Agency (Miljødirektoratet)
-- **Contractor**: [Contractor]
-- **Delivery date**: [Delivery date]
-- **Download link:** [dataleveranser.miljodirektoratet.no/nedlasting/leveranse-id](https://dataleveranser.miljodirektoratet.no/nedlasting/<leveranse-id>) _Enter the URL to the download page for the delivery in the Dataleveranse application (public deliveries only)._
+The satellite-derived habitat map is then combined with other habitat distribution models (see [github.com/naturkart-miljodir/nkm-niva](https://github.com/Naturkart-miljodir/nkm-niva)) to classify marine nature types at the main type level according to [NiN 3.0](https://artsdatabanken.no/naturtyper/natur-i-norge/NIN-3.0-T-C-PE-NA-MB-NA-M).
 
----
-
-_Brief description of the purpose and content of the repository._
-
-- **English**:
-- **Norwegian**:
-
-_Example: "Calculation of population indices and multi-species indices in the Norwegian Breeding Bird Monitoring Programme 2026"_
-
-## 1. Contributors / Contact
-
-- **Name**: [Name of contributor(s)]
-- **Organisation**: [Name]
-- **Email**: [Email]
-- **Any external collaborators:**
-
-## 2. Purpose / Background
-
-- _Brief description of the project_
-- _Methods used_
-- _Relevant references_
-
-## 3. Requirements / Dependencies
+## Requirements / Dependencies
 
 _Document all requirements necessary to run the analysis and reproduce the results._
 
@@ -85,7 +57,7 @@ _Document all requirements necessary to run the analysis and reproduce the resul
   - _The environment should be exported to an `environment.yml` file and stored in the repository._
   - _See [gis-utils-public](https://github.com/miljodirektoratet/gis-utils-public) for recommended practices for ArcPy development and reproducible environments._
 
-## 4. Structure
+## Structure
 
 This repository follows a standard folder structure to make navigation easier.
 
@@ -98,7 +70,7 @@ This repository follows a standard folder structure to make navigation easier.
 
 _The contractor may create other necessary files (such as `.gitignore`, etc.) as needed._
 
-## 5. Input / Output
+## Input / Output
 
 - **Input**: _Describe which files are required, file formats, and example data. If data is retrieved from external sources, the version, extraction date, and procedure for retrieving the same data must be documented._
 - **Output**: _Describe what the scripts generate, e.g. figures, tables, files, or reports._
@@ -110,11 +82,11 @@ _Unless otherwise specified, data must be delivered through the Norwegian Enviro
 - **Test data:** _Include a small test dataset (mock data) in the repository with the same format and structure as the actual input data, allowing the code to be tested directly._
 - **Folder structure:** _Include the expected input and output folder structure in the repository, with test data placed in the appropriate locations. The actual data should be usable without modifying the code._
 
-## 6. Installation / Execution
+## Installation / Execution
 
 - _Brief explanation of how to set up the environment and how and in which order the script(s) should be executed._
 
-## 7. License / Rights
+## License / Rights
 
 See the [**LICENSE** file](LICENSE) for more information.
 ​‌

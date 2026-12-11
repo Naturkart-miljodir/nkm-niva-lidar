@@ -1,92 +1,179 @@
-# Marine Nature Mapping (Marint Naturkart): Drone-Based Green LiDAR 
+# Marine Nature Mapping (Marint Naturkart): Drone-Based Green LiDAR
 
-_Please complete this README.md template according to the instructions._
+Drone-borne green LiDAR random-forest (RF) point-cloud classifiers for **Marint Naturkart** (2025–2027), sites **Raet** and **Runde**.
 
-This repository contains code for drone-based green LiDAR processing and habitat mapping in the marine nature mapping project "Marint Naturkart" (2025–2027).
+Scripts train multiclass RF on annotated LAS points (Paul et al. 2025–inspired neighbourhood features) and classify survey LAZ. Production meta RDS: `engine = ranger` (`randomForest` is the script fallback).
 
-The resulting drone-derived habitat maps are used as training data for satellite-based habitat mapping (see [github.com/naturkart-miljodir/nk-fieldgeo](https://github.com/Naturkart-miljodir/nk-fieldgeo)), enabling habitat mapping to be scaled up to the entire Norwegian coast.
+Related: [nk-fieldgeo](https://github.com/naturkart-miljodir/nk-fieldgeo), [nkm-niva](https://github.com/Naturkart-miljodir/nkm-niva), [NiN 3.0](https://artsdatabanken.no/naturtyper/natur-i-norge/NIN-3.0-T-C-PE-NA-MB-NA-M).
 
-The satellite-derived habitat map is then combined with other habitat distribution models (see [github.com/naturkart-miljodir/nkm-niva](https://github.com/Naturkart-miljodir/nkm-niva)) to classify marine nature types at the main type level according to [NiN 3.0](https://artsdatabanken.no/naturtyper/natur-i-norge/NIN-3.0-T-C-PE-NA-MB-NA-M).
+Share package `MDir_share_01-12-2026`: RF scripts + UAV elevation GeoTIFFs (EPSG:25832). Annotations and survey LAZ live under `MNK_ROOT` on the server (see [Input / Output](#input--output)). Server inventory: [`server_env_report.md`](server_env_report.md) (2026-12-10 10:36 Europe/Oslo).
+
+---
 
 ## Requirements / Dependencies
 
-_Document all requirements necessary to run the analysis and reproduce the results._
+### Hardware (JupyterHub production, inventory 2026-12-10)
 
-- **Hardware**:
-  - **OS:** [Name, version/build]
-  - **Memory (RAM):** [Total GB, speed]
-  - **CPU:** [Model, total cores/threads]
-  - **GPU:** [Model, VRAM, driver/CUDA]
-  - **Storage:** [Type, size]
-  - **Performance:** _Preferably specify expected runtime or benchmark tests for the analyses._
-- **Execution environment:**
-  - **Container:** _Dockerfile, Docker Compose, other relevant configuration files._
-  - **Local PC:** _OS and version/build, important system dependencies (e.g. GDAL), and any other dependencies required by Python/R packages._
-  - **Databricks:** _Databricks Runtime version, any cluster init scripts or policy requirements._
-  - **Other execution environments:** _Describe relevant configurations and system requirements._
-- **Software:**
-  - [Software (version ≥ x.x)]
-  - _Document all required software dependencies and versions (QGIS, ArcGIS Pro, eCognition, FME, etc.)._
-- **AI tools:**
-  - [AI tool (model + version ≥ x.x)]
-  - _Document all AI tools and versions used (ChatGPT, Claude, etc.)_
-  - _All relevant instruction files (e.g., `AGENTS.md` or `CLAUDE.md`) should be included in the repo._
-  - _Briefly describe how the AI tools are used (e.g., documentation, analysis, code generation)._
-- **Programming languages:**
-  - [Programming language (version ≥ x.x)]
-  - _Document all programming languages and versions used (Python, R, SQL, etc.)._
-- **Analysis environment definition:**
-  - _All required packages, dependencies, and versions must be specified in an environment file stored in the repository._
-  - _The environment file must be sufficient to reproduce the analysis environment without manually installing or specifying packages and versions._
-  - _`renv.lock` (\_recommended for R_), `pyproject.toml` (_recommended for Python_), `environment.yml`, `pixi.toml`, or `requirements.txt`.\_
+| Item | Value |
+| ---- | ----- |
+| Host | `jupyterhub-1732197739-jupyter-2` (`notebook`) |
+| OS | Ubuntu 22.04.1 LTS (kernel Linux 4.18.0-553.el8_10.x86_64) |
+| CPU | AMD EPYC 7713; 256 logical processors; scripts default **32** threads (cap ≤ 64) |
+| RAM | 527.6 GB total / 319.3 GB available |
+| Storage | `projects` mount: 300 T total, 71 T free |
 
-  **R environment:**
-  - _We recommend using `renv` to manage packages and dependencies._
-  - _Any system dependencies required to build or run packages (e.g. GDAL, PROJ, and GEOS for geospatial packages) must be documented._
-  - _If installing system dependencies requires specific commands, we recommend including a script (e.g. `.sh`) documenting the installation steps._
-  - _R version must be >4.4._
+### Execution environment
 
-  **Python environment:**
-  - _We recommend using `uv` as the package manager and defining the environment in `pyproject.toml`._
-  - _If conda support is needed, we recommend using `pixi`._
-  - _See [uv-demo](https://github.com/miljodirektoratet/uv-demo) repository for recommended practices for Python development and reproducible environments._
-  - _Python version must be >3.11._
+JupyterHub; `MNK_ROOT` resolved to `…/CPL_NIVA_SeaBee/LiDAR/MarintNaturKart`. Libraries: `R_LIBS_USER=/opt/R` and `/opt/conda/lib/R/library`. Scripts resolve LAZ/annotation paths from candidates when env vars are unset. `ensure_packages()` can install missing CRAN deps from `https://cloud.r-project.org`.
 
-  **ArcPy environment:**
-  - _For analyses using ArcPy, we recommend using the Conda environment provided by ArcGIS Pro._
-  - _The environment should be exported to an `environment.yml` file and stored in the repository._
-  - _See [gis-utils-public](https://github.com/miljodirektoratet/gis-utils-public) for recommended practices for ArcPy development and reproducible environments._
+### Software / programming language
+
+- **R 4.2.3** (2023-03-15), platform `x86_64-conda-linux-gnu`
+- BLAS/LAPACK: OpenBLAS `/opt/conda/lib/libopenblasp-r0.3.21.so`
+
+### AI tools
+
+**TBD**
+
+### Analysis environment / R packages
+
+Scripts use: `lidR`, `ranger`, `randomForest`, `caret`, `dplyr`, `ggplot2`, `tidyr`, `tibble`, `nabor` or `RANN`, `rlas` (Raet `.lax`).
+
+Installed versions on JupyterHub at inventory (2026-12-10):
+
+| Package | Version |
+| ------- | ------- |
+| lidR | 4.1.1 |
+| rlas | 1.6.2 |
+| data.table | 1.14.4 |
+| randomForest | 4.7-1.1 |
+| caret | 6.0-93 |
+| terra | 1.7-29 |
+| sf | 1.0-12 |
+| dplyr | 1.0.10 |
+| ggplot2 | 3.4.0 |
+| tidyr | 1.2.1 |
+| tibble | 3.1.8 |
+
+`ranger` / `nabor` / `RANN` were not present in the inventory session; both site meta RDS still record **`engine = ranger`** (installed during the RF runs via `ensure_packages()`). **TBD:** `renv.lock`.
+
+---
 
 ## Structure
 
-This repository follows a standard folder structure to make navigation easier.
+```text
+nkm-niva-lidar/
+├── R/
+│   ├── MNK_RF_classify_Raet_server.R
+│   └── MNK_RF_classify_Runde_server.R
+├── LICENSE
+└── README.md
+```
 
-- `/config` - Configuration files, parameter files.
-- `/notebooks` - Python or Rmd notebooks.
-- `/src`, `/R`, `/sql` - All code files.
-- `/data` - Example data or small test files (if appropriate), as well as metadata.
-- `/docs` - Methodology, reports, documentation.
-- `/outputs` - Results (figures, tables, reports).
+Companion share package `MDir_share_01-12-2026` also holds UAV elevation GeoTIFFs, `collect_mnk_rf_server_env.{R,sh}`, and `server_env_report.md` / `.json` (not all checked into this repo yet).
 
-_The contractor may create other necessary files (such as `.gitignore`, etc.) as needed._
+Server data/outputs: `MNK_ROOT/{Raet,Runde}/Annotation_data/`, survey LAZ, `RF_classification/`. Share has no `config/` or formal data LICENSE yet (**TBD** for LICENSE terms on LAZ/annotations/GeoTIFFs).
+
+---
 
 ## Input / Output
 
-- **Input**: _Describe which files are required, file formats, and example data. If data is retrieved from external sources, the version, extraction date, and procedure for retrieving the same data must be documented._
-- **Output**: _Describe what the scripts generate, e.g. figures, tables, files, or reports._
+### Model settings (both sites)
 
-### Data delivery
+| Item | Value |
+| ---- | ----- |
+| Features | `dz_local_min`, `z_percentile`, `plane_residual`, `local_slope`, `planarity`, `linearity`, `sphericity`, `vert_span`, `slab_score`, `frac_below`, `mean_nn_dist`, `intensity_norm` |
+| Neighbourhood | k = 40, radius = 3.0 m; Raet `inten_scale` = 2734, Runde = 3991 |
+| Classifier | `ranger`, 200 trees, `min.node.size` = 2, permutation importance |
+| Balance / hold-out | ≤ 30 000 pts/class; `SEED = 42`; stratified ~20% test (`caret::createDataPartition`) |
+| Prediction chunk | 50 000 |
 
-_Unless otherwise specified, data must be delivered through the Norwegian Environment Agency's data delivery portal ([Dataleveranser](https://dataleveranser.miljodirektoratet.no/sign_in/))._
+### Raet — `R/MNK_RF_classify_Raet_server.R` (5 classes)
 
-- **Test data:** _Include a small test dataset (mock data) in the repository with the same format and structure as the actual input data, allowing the code to be tested directly._
-- **Folder structure:** _Include the expected input and output folder structure in the repository, with test data placed in the appropriate locations. The actual data should be usable without modifying the code._
+| Code | Name |
+| ---: | ---- |
+| 2 | land |
+| 40 | bottom |
+| 41 | water_surface |
+| 42 | vegetation |
+| 45 | noise |
+
+**Inputs:** `Raet/Annotation_data/{vegetation_annotation,bottom_annotation_merged,land_annotation_merged,noise_annotation_merged,surface_annotation_merged}.las`; wide LAZ `20260630_NIVA_RaMap_H1_25832.laz` (1.92 GB, training neighbours); AOI LAZ `…_AOI.laz` (181.17 MB, prediction).
+
+**Annotation counts** (server header, 2026-12-10): land 226 805; bottom 476 247; water_surface 689 891; vegetation 29 229; noise 891 011; **total 2 313 183**.
+
+**Outputs** → `Raet/RF_classification/`: `raet_rf_multiclass.rds`, `raet_rf_meta.rds`, feature cache, hold-out txt/csv/png, variable importance, `…_AOI_RFclassified.laz` (179.55 MB).
+
+**Hold-out:** Accuracy 0.7613, Kappa 0.7016; macro F1 0.761 (from count CM). Train on wide-cloud neighbourhoods; predict AOI only.
+
+Env: `MNK_ROOT`, `RAET_TRAIN_LAZ`, `RAET_PRED_LAZ`, `RAET_PRED_CHUNK`, `RAET_MAX_TRAIN`, `RAET_NTREE`, `RAET_TRAIN_TILE_M`, `RAET_MAX_LOCAL_REF`, `RAET_SKIP_FEATURES`, `RAET_N_THREADS`.
+
+### Runde — `R/MNK_RF_classify_Runde_server.R` (6 classes)
+
+| Code | Name |
+| ---: | ---- |
+| 2 | land |
+| 39 | soft_bottom |
+| 40 | hard_bottom |
+| 41 | water_surface |
+| 42 | vegetation |
+| 45 | noise |
+
+**Inputs:** `Runde/Annotation_data/{Soft_bottom,Hard_bottom,Vegetation,Land,Noise,Water_surface}_annotation.las`; full LAZ `20260827_RundeE_H1_EPSG25832_v2.laz` (1.22 GB). Annotations matched ≤ 2 cm and hard-locked after prediction.
+
+**Annotation counts** (server header, 2026-12-10): land 200 055; soft_bottom 111 943; hard_bottom 320 574; water_surface 457 339; vegetation 668 446; noise 423 788; **total 2 182 145**.
+
+**Outputs** → `Runde/RF_classification/`: `runde_rf_multiclass.rds`, `runde_rf_meta.rds`, feature cache, hold-out txt/csv/png, variable importance, `…_RFclassified.laz` (866.47 MB).
+
+**Hold-out:** Accuracy 0.7611, Kappa 0.7133; macro F1 0.760 (from count CM).
+
+Env: `MNK_ROOT`, `RUNDE_LAZ`, `RUNDE_PRED_CHUNK`, `RUNDE_MAX_TRAIN`, `RUNDE_NTREE`, `RUNDE_N_THREADS`.
+
+---
+
+## Data delivery
+
+- [Dataleveranser — Marint Naturkart](https://dataleveranser.miljodirektoratet.no/nedlasting/c1a365bf-ddfd-49ed-af75-a6f9da8ad011/)
+
+This share is a technical package (scripts + GeoTIFFs, EPSG:25832). National `nkm-niva` products use EPSG:25833.
+
+**TBD:** whether classified LAZ / hold-out figures belong in formal Dataleveranser packaging.
+
+---
 
 ## Installation / Execution
 
-- _Brief explanation of how to set up the environment and how and in which order the script(s) should be executed._
+Scripts are independent (any order). Refresh inventory if needed (collector lives in the companion share package):
+
+```bash
+cd ~/CPL_NIVA_SeaBee/LiDAR/MarintNaturKart
+Rscript collect_mnk_rf_server_env.R
+```
+
+```r
+Sys.setenv(MNK_ROOT = "/path/to/MarintNaturKart")  # optional
+source("R/MNK_RF_classify_Raet_server.R")
+source("R/MNK_RF_classify_Runde_server.R")
+```
+
+```bash
+Rscript R/MNK_RF_classify_Raet_server.R
+Rscript R/MNK_RF_classify_Runde_server.R
+```
+
+| Variable | Default | Purpose |
+| -------- | ------- | ------- |
+| `*_N_THREADS` | 32 | Threads (cap ≤ 64) |
+| `*_PRED_CHUNK` | 50000 | Prediction / kNN chunk size |
+| `*_MAX_TRAIN` | 30000 | Max training points per class |
+| `*_NTREE` | 200 | Trees |
+| `RAET_TRAIN_TILE_M` | 80 | Raet training tile size (m) |
+| `RAET_SKIP_FEATURES` | 0 | `1` = reuse Raet feature cache |
+
+Hold-out metrics are stratified random on annotation points. Raet predicts AOI only; Runde classifies the full LAZ in memory.
+
+---
 
 ## License / Rights
 
-See the [**LICENSE** file](LICENSE) for more information.
-​‌
+See the [**LICENSE** file](LICENSE) for more information. Intended **MIT** for code. Data-use terms for LAZ/annotations/GeoTIFFs (**TBD**).
